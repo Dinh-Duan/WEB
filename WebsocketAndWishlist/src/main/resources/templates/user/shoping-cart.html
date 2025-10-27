@@ -121,11 +121,9 @@
 										<td class="column-1">
 											<div class="how-itemcart1 ml-2">
 												<img
-													th:src="${#strings.startsWith(cart.product.imageUrl, 'http') 
-												              ? cart.product.imageUrl 
-												              : '/' + cart.product.imageUrl}"
+													th:src="${#strings.isEmpty(cart.product.imageUrl) ? '/images/item-cart-01.jpg' : (#strings.startsWith(cart.product.imageUrl, 'http') ? cart.product.imageUrl : ('/' + cart.product.imageUrl))}"
+													th:attr="data-product-id=${cart.product.productId}"
 													alt="IMG">
-
 											</div>
 										</td>
 
@@ -534,61 +532,59 @@
                 $("#address-select-group").hide()
             })
 
-            $("#province").on('change', function () {
-                var provinceId = $(this).val()
-                if(provinceId == "") {
-                    $("#district").html('')
-                } else {
-                    const selectedOption = province.find((option) => option.value === provinceId)
-                    addressSelected.province = selectedOption.label
-                    $.ajax({
-                        type: 'GET',
-                        dataType: "json",
-                        url: `https://vapi.vnappmob.com/api/province/district/01`,
-                        success: function (data) {
-                            district = data.results.map(item => ({ value: item.district_id, label: item.district_name }))
-                            loadDistrictSelect(data)
-                        }
-                    })
-                }
+            // Guard: only bind address selects if elements exist
+            const $province = $("#province");
+            const $district = $("#district");
+            const $ward = $("#ward");
 
-            })
+            if ($province.length) {
+                $("#province").on('change', function () {
+                    var provinceId = $(this).val();
+                    if(provinceId === "") {
+                        $("#district").html('')
+                    } else {
+                        $.ajax({
+                            type: 'GET',
+                            dataType: "json",
+                            url: `https://vapi.vnappmob.com/api/province/district/${provinceId}`,
+                            success: function (data) {
+                                district = data.results.map(item => ({ value: item.district_id, label: item.district_name }))
+                                loadDistrictSelect(data)
+                            }
+                        })
+                    }
+                })
+            }
 
-            $.ajax({
-                type: 'GET',
-                dataType: "json",
-                url: `https://vapi.vnappmob.com/api/province/district/01`,
-                success: function (data) {
-                    district = data.results.map(item => ({ value: item.district_id, label: item.district_name }))
-                    loadDistrictSelect(data)
-                }
-            })
+            if ($district.length) {
+                $("#district").on('change', function () {
+                    var districtId = $(this).val()
 
-            $("#district").on('change', function () {
-                var districtId = $(this).val()
+                    if(districtId === "") {
+                        $("#ward").html('')
+                    }else {
+                        const selectedOption = district.find((option) => option.value === districtId)
+                        addressSelected.district = selectedOption ? selectedOption.label : ''
+                        $.ajax({
+                            type: 'GET',
+                            dataType: "json",
+                            url: `https://vapi.vnappmob.com/api/province/ward/${districtId}`,
+                            success: function (data) {
+                                ward = data.results.map(item => ({ value: item.ward_id, label: item.ward_name }))
+                                loadWardSelect(data)
+                            }
+                        })
+                    }
 
-                if(districtId == "") {
-                    $("#ward").html('')
-                }else {
-                    const selectedOption = district.find((option) => option.value === districtId)
-                    addressSelected.district = selectedOption.label
-                    $.ajax({
-                        type: 'GET',
-                        dataType: "json",
-                        url: `https://vapi.vnappmob.com/api/province/ward/${districtId}`,
-                        success: function (data) {
-                            ward = data.results.map(item => ({ value: item.ward_id, label: item.ward_name }))
-                            loadWardSelect(data)
-                        }
-                    })
-                }
+                })
+            }
 
-            })
-
-            $("#ward").on('change', function () {
-                const selectedOption = ward.find((option) => option.value === $(this).val());
-                addressSelected.ward = selectedOption.label
-            })
+            if ($ward.length) {
+                $("#ward").on('change', function () {
+                    const selectedOption = ward.find((option) => option.value === $(this).val());
+                    addressSelected.ward = selectedOption ? selectedOption.label : ''
+                })
+            }
 
             function updateSubtotal(row) {
                 var quantity = parseInt(row.find(".num-product").val());

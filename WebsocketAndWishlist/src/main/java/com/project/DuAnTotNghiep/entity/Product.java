@@ -60,5 +60,8 @@ public class Product implements Serializable {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductDetail> productDetails;
-
+ // Explicit getter to avoid NoSuchMethodError if Lombok is not applied at runtime
+    public Long getId() {
+        return this.id;
+    }
 }
