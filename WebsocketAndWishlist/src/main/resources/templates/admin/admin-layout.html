@@ -107,16 +107,7 @@
 								th:href="@{/admin-only/product-discount}"><i
 									class="fas fa-tag"></i>Giảm giá sản phẩm</a></li>
 						</ul></li>
-					<li class="menu-item-has-children dropdown"
-						sec:authorize="hasRole('ADMIN')"><a href="#"
-						class="dropdown-toggle" data-toggle="dropdown"
-						aria-haspopup="true" aria-expanded="false"> <i
-							class="menu-icon fas fa-shopping-basket"></i>Giao dịch
-					</a>
-						<ul class="sub-menu children dropdown-menu">
-							<li><i class="fas fa-undo"></i><a
-								th:href="@{/admin-only/need-refund-mng}">Đơn hoàn tiền</a></li>
-						</ul></li>
+
 					<li class="menu-item-has-children dropdown"
 						sec:authorize="hasAnyRole('ADMIN','VENDOR')"><a href="#"
 						class="dropdown-toggle" data-toggle="dropdown"
@@ -204,5 +195,8 @@
 			}
 		})
 	</script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 </body>
 </html>

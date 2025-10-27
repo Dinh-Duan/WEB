@@ -4,6 +4,8 @@ import com.project.DuAnTotNghiep.dto.Product.ProductSearchDto;
 import com.project.DuAnTotNghiep.dto.Statistic.BestSellerProduct;
 import com.project.DuAnTotNghiep.dto.Statistic.ProductStatistic;
 import com.project.DuAnTotNghiep.entity.Product;
+import com.project.DuAnTotNghiep.entity.Size;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -106,4 +108,20 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
             "GROUP BY\n" +
             "    p.id, p.code, p.name, brand.name, cat.name;", nativeQuery = true)
     List<ProductStatistic> getStatisticProduct(String fromDate, String toDate);
+    
+    @Query("SELECT COUNT(pd) FROM ProductDetail pd WHERE pd.size.id = :sizeId AND pd.product.deleteFlag = false")
+    int countActiveProductsBySizeId(Long sizeId);
+    
+	@Query("SELECT COUNT(p) FROM Product p WHERE p.color.id = :colorId AND p.deleteFlag = 0")
+	int countActiveProductsByColorId(Long colorId);
+
+    @Query("SELECT COUNT(p) FROM Product p WHERE p.category.id = :categoryId AND p.deleteFlag = 0")
+    int countActiveProductsByCategoryId(Long categoryId);
+
+    @Query("SELECT COUNT(p) FROM Product p WHERE p.material.id = :materialId AND p.deleteFlag = 0")
+    int countActiveProductsByMaterialId(Long materialId);
+
+    @Query("SELECT COUNT(p) FROM Product p WHERE p.brand.id = :brandId AND p.deleteFlag = 0")
+    int countActiveProductsByBrandId(Long brandId);
+
 }

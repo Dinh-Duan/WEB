@@ -50,6 +50,10 @@ public class Product implements Serializable {
     @ManyToOne
     @JoinColumn(name = "materialId")
     private Material material;
+    
+    @ManyToOne
+    @JoinColumn(name = "colorId")
+    private Color color;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Image> image;

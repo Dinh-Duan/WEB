@@ -120,7 +120,12 @@
 										<!-- Hình ảnh -->
 										<td class="column-1">
 											<div class="how-itemcart1 ml-2">
-												<img th:src="@{'/' + ${cart.product.imageUrl}}" alt="IMG">
+												<img
+													th:src="${#strings.startsWith(cart.product.imageUrl, 'http') 
+												              ? cart.product.imageUrl 
+												              : '/' + cart.product.imageUrl}"
+													alt="IMG">
+
 											</div>
 										</td>
 

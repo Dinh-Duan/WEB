@@ -24,6 +24,14 @@ public class WebSecurityConfig {
 		return new BCryptPasswordEncoder();
 	}
 
+	@Bean
+	public HttpFirewall allowDoubleSlashHttpFirewall() {
+		StrictHttpFirewall firewall = new StrictHttpFirewall();
+		firewall.setAllowUrlEncodedDoubleSlash(true);
+		firewall.setAllowSemicolon(true); // (tùy chọn, tránh lỗi khi URL có ;)
+		return firewall;
+	}
+
 	@Configuration
 	public static class AppConfiguration {
 		@Bean
@@ -101,10 +109,13 @@ public class WebSecurityConfig {
 		}
 
 		@Bean
-		public WebSecurityCustomizer webSecurityCustomizer() {
-			return (web) -> web.ignoring().antMatchers("/img/**", "/js/**", "/css/**", "/fonts/**", "/plugins/**",
-					"/vendor/**", "/static/**", "/webjars/**", "/images/**", "/favicon.ico", "/error");
-		}
-
+        public WebSecurityCustomizer webSecurityCustomizer(HttpFirewall firewall) {
+            return (web) -> web
+                    .httpFirewall(firewall)
+                    .ignoring()
+                    .antMatchers("/img/**", "/js/**", "/css/**", "/fonts/**", "/plugins/**",
+                            "/vendor/**", "/static/**", "/webjars/**", "/images/**", "/favicon.ico",
+                            "/error", "/uploads/**", "/upload-barcode/**");
+        }
 	}
 }
